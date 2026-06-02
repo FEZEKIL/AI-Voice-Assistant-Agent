@@ -2,6 +2,7 @@ let lightMode = true;
 let recorder = null;
 let recording = false;
 let voiceOption = "default";
+let providerOption = "openai";
 const responses = [];
 const botRepeatButtonIDToIndexMap = {};
 const userRepeatButtonIDToRecordingMap = {};
@@ -26,7 +27,7 @@ function hideUserLoadingAnimation() {
 }
 
 const getSpeechToText = async (userRecording) => {
-  let response = await fetch(baseUrl + "/speech-to-text", {
+  let response = await fetch(baseUrl + "/speech-to-text?provider=" + providerOption, {
     method: "POST",
     body: userRecording.audioBlob,
   });
@@ -40,7 +41,7 @@ const processUserMessage = async (userMessage) => {
   let response = await fetch(baseUrl + "/process-message", {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({ userMessage: userMessage, voice: voiceOption }),
+    body: JSON.stringify({ userMessage: userMessage, voice: voiceOption, provider: providerOption }),
   });
   response = await response.json();
   console.log(response);
@@ -121,6 +122,11 @@ const scrollToBottom = () => {
     scrollTop: $("#chat-window")[0].scrollHeight,
   });
 };
+
+const updateProviderStatus = () => {
+  $("#provider-status").text(`Provider: ${providerOption === 'ibm' ? 'IBM Watson' : 'OpenAI'}`);
+};
+
 const populateUserMessage = (userMessage, userRecording) => {
   // Clear the input field
   $("#message-input").val("");
@@ -157,11 +163,11 @@ const populateBotResponse = async (userMessage) => {
   const repeatButtonID = getRandomID();
   botRepeatButtonIDToIndexMap[repeatButtonID] = responses.length - 1;
   hideBotLoadingAnimation();
-  // Append the random message to the message list
+  const providerLabel = providerOption === 'ibm' ? 'IBM Watson' : 'OpenAI';
   $("#message-list").append(
     `<div class='message-line'><div class='message-box${
       !lightMode ? " dark" : ""
-    }'>${
+    }'><div class='provider-label'>${providerLabel}</div>${
       response.openaiResponseText
     }</div><button id='${repeatButtonID}' class='btn volume repeat-button' onclick='playResponseAudio("data:audio/wav;base64," + responses[botRepeatButtonIDToIndexMap[this.id]].openaiResponseSpeech);console.log(this.id)'><i class='fa fa-volume-up'></i></button></div>`
   );
@@ -242,4 +248,24 @@ $(document).ready(function () {
     voiceOption = $(this).val();
     console.log(voiceOption);
   });
+
+  $("#provider-options").change(function () {
+    providerOption = $(this).val();
+    updateProviderStatus();
+    console.log("provider:", providerOption);
+
+    if (providerOption === "openai") {
+      if (voiceOption.startsWith("en-")) {
+        voiceOption = "default";
+        $("#voice-options").val("");
+      }
+    } else if (providerOption === "ibm") {
+      if (["alloy", "echo", "fable", "onyx", "nova", "shimmer"].includes(voiceOption)) {
+        voiceOption = "en-US_AllisonV3Voice";
+        $("#voice-options").val("en-US_AllisonV3Voice");
+      }
+    }
+  });
+
+  updateProviderStatus();
 });

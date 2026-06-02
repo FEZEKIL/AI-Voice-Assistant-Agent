@@ -1,4 +1,8 @@
 Flask
 Flask_Cors
 openai
+httpx==0.27.0
 requests
+python-dotenv
+ibm-cloud-sdk-core
+ibm-watson

@@ -200,11 +200,37 @@ body {
   padding: 0 300px;
 }
 
-#voice-options {
+#voice-options,
+#provider-options {
   border-radius: 4px; /* Rounded edges */
 }
 
 /* Change color of select on hover */
-#voice-options:hover {
+#voice-options:hover,
+#provider-options:hover {
   background-color: #e9e9e9;
 }
+
+.provider-badge-container {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 10px;
+}
+
+.provider-badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background-color: #125ee5;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.provider-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #125ee5;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
